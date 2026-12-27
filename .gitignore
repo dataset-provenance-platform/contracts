@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+cache/
+coverage/
+types/
+data/
+.env
+.env.*
+!.env.example
