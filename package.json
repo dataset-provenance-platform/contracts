@@ -1,0 +1,26 @@
+{
+  "name": "contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Provenance registry smart contract for the Dataset Provenance and Licensing Platform",
+  "scripts": {
+    "build": "hardhat build",
+    "export-abi": "hardhat run scripts/export-abi.ts",
+    "test": "hardhat test",
+    "coverage": "hardhat test --coverage",
+    "typecheck": "tsc --noEmit",
+    "chain": "hardhat run --no-compile scripts/chain.ts",
+    "deploy": "hardhat run --no-compile scripts/deploy.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",
+    "@types/chai": "5.2.3",
+    "@types/chai-as-promised": "8.0.2",
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.19.5",
+    "ethers": "6.18.0",
+    "hardhat": "3.25.0",
+    "typescript": "5.9.3"
+  }
+}

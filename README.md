@@ -16,21 +16,39 @@ They also **reject a dataset whose fingerprint already exists**, so a duplicate 
 ## Tech stack
 
 - Solidity
-- Hardhat (local development and automated tests)
-- Ethers.js (application integration)
+- Hardhat 3 (local development and automated tests)
+- Ethers.js (scripts and tests)
 - Local development blockchain; optionally an Ethereum-compatible **Sepolia** test network for demonstration (non-production, test assets only)
 
-## Getting started (planned)
+## Getting started
 
-Implementation is in progress. Intended steps:
+You need Node.js 22.13 or newer.
 
 ```bash
-npm install
-npx hardhat test
-npx hardhat node
+npm ci
+npm test                 # or: npm run coverage
+cp .env.example .env     # and set PLATFORM_PRIVATE_KEY to a random test key
+npm run chain            # local chain on http://127.0.0.1:8545
+npm run deploy           # in a second terminal; does nothing if already deployed
 ```
 
-Development accounts and signing keys stay in local environment files, excluded from version control. No production keys or mainnet deployment.
+`npm run chain` starts Hardhat's local network (chain ID 31337) behind a small JSON-RPC server. It
+writes every transaction to a journal in `data/` and replays it at the next start, so hashes, block
+numbers and block times survive a restart. Delete `data/` to begin with an empty chain.
+
+After changing the contract, run `npm run export-abi`: the backend and the nodes use that file.
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `contracts/ProvenanceRegistry.sol` | The only contract. Only the platform account can write |
+| `scripts/chain.ts`, `journal.ts`, `rpc.ts` | The local chain that keeps its history |
+| `scripts/deploy.ts` | Deploys once and writes the contract address to a file |
+| `test/` | Contract rules, access control, expiry and restart tests |
+
+Development accounts and signing keys stay in local environment files, excluded from version
+control. No production keys or mainnet deployment.
 
 ---
 
