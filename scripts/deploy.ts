@@ -1,4 +1,4 @@
-/** Deploy the contract once and write its address where the backend and nodes read it. */
+/** Deploy each contract once and write its address where the backend and nodes read it. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -7,23 +7,37 @@ import { artifacts } from "hardhat";
 
 import { setting } from "./config.js";
 
-const addressFile = setting("CONTRACT_ADDRESS_FILE", "./data/contract-address");
-const provider = new JsonRpcProvider(setting("CHAIN_RPC_URL", "http://127.0.0.1:8545"));
+const rpcUrl = setting("CHAIN_RPC_URL", "http://127.0.0.1:8545");
+// Without its cache, because the second deployment needs the number of the next transaction.
+const provider = new JsonRpcProvider(rpcUrl, undefined, { cacheTimeout: -1 });
+const platform = new Wallet(setting("PLATFORM_PRIVATE_KEY"), provider);
 
-async function isDeployed(): Promise<boolean> {
-  if (!existsSync(addressFile)) return false;
-  return (await provider.getCode(readFileSync(addressFile, "utf8").trim())) !== "0x";
-}
-
-if (await isDeployed()) {
-  console.log(`Already deployed at ${readFileSync(addressFile, "utf8").trim()}`);
-} else {
-  const { abi, bytecode } = await artifacts.readArtifact("ProvenanceRegistry");
-  const platform = new Wallet(setting("PLATFORM_PRIVATE_KEY"), provider);
-  const contract = await new ContractFactory(abi, bytecode, platform).deploy();
+/** The address of the contract, which is deployed now unless the chain already has it. */
+async function deployOnce(name: string, addressFile: string, ...values: string[]) {
+  if (existsSync(addressFile)) {
+    const address = readFileSync(addressFile, "utf8").trim();
+    if ((await provider.getCode(address)) !== "0x") {
+      console.log(`${name} is already deployed at ${address}`);
+      return address;
+    }
+  }
+  const { abi, bytecode } = await artifacts.readArtifact(name);
+  const contract = await new ContractFactory(abi, bytecode, platform).deploy(...values);
   await contract.waitForDeployment();
+  const address = await contract.getAddress();
   mkdirSync(dirname(addressFile), { recursive: true });
-  writeFileSync(addressFile, await contract.getAddress());
-  console.log(`Deployed at ${await contract.getAddress()}`);
+  writeFileSync(addressFile, address);
+  console.log(`${name} was deployed at ${address}`);
+  return address;
 }
+
+const registry = await deployOnce(
+  "ProvenanceRegistry",
+  setting("CONTRACT_ADDRESS_FILE", "./data/contract-address"),
+);
+await deployOnce(
+  "ModelApprovals",
+  setting("MODEL_CONTRACT_ADDRESS_FILE", "./data/model-contract-address"),
+  registry,
+);
 provider.destroy();

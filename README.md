@@ -10,6 +10,7 @@ The blockchain is used as a tamper-evident audit layer, not as a general-purpose
 - License references and permission state
 - Owner approval and rejection decisions
 - Selected training events
+- Owner decisions about models that researchers designed themselves, by the SHA-256 fingerprint of the model
 
 They also **reject a dataset whose fingerprint already exists**, so a duplicate cannot be recorded on-chain. Raw datasets, personal records, and private keys are never written to the chain.
 
@@ -36,15 +37,16 @@ npm run deploy           # in a second terminal; does nothing if already deploye
 writes every transaction to a journal in `data/` and replays it at the next start, so hashes, block
 numbers and block times survive a restart. Delete `data/` to begin with an empty chain.
 
-After changing the contract, run `npm run export-abi`: the backend and the nodes use that file.
+After changing a contract, run `npm run export-abi`: the backend and the nodes use those files.
 
 ## Structure
 
 | Path | Content |
 |---|---|
-| `contracts/ProvenanceRegistry.sol` | The only contract. Only the platform account can write |
+| `contracts/ProvenanceRegistry.sol` | Datasets, access decisions and job events. Only the platform account can write |
+| `contracts/ModelApprovals.sol` | Decisions about researchers' own models. An approval counts only while the access itself is approved in the registry |
 | `scripts/chain.ts`, `journal.ts`, `rpc.ts` | The local chain that keeps its history |
-| `scripts/deploy.ts` | Deploys once and writes the contract address to a file |
+| `scripts/deploy.ts` | Deploys each contract once and writes its address to a file |
 | `test/` | Contract rules, access control, expiry and restart tests |
 
 Development accounts and signing keys stay in local environment files, excluded from version
