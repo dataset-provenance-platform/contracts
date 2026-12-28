@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Provenance registry smart contract for the Dataset Provenance and Licensing Platform",
+  "description": "Smart contracts for the Dataset Provenance and Licensing Platform",
   "scripts": {
     "build": "hardhat build",
     "export-abi": "hardhat run scripts/export-abi.ts",
